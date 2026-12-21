@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#121614">
+  <meta name="referrer" content="no-referrer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Levada">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; worker-src 'self'; manifest-src 'self'">
+  <meta name="description" content="167 músicas para tocar com os amigos. Links de impressão, importação local e rolagem por BPM.">
+  <title>Levada • Repertório</title>
+  <link rel="icon" href="pick.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside aria-label="Repertório">
+    <header>
+      <b class="brand"><img src="pick.svg" width="34" height="36" alt="">Levada</b>
+      <button type="button" data-act="share" aria-label="Compartilhar Levada" title="Compartilhar Levada"></button>
+      <button type="button" data-act="backup" aria-label="Backup neste navegador" title="Backup neste navegador"></button>
+      <button type="button" data-act="new" aria-label="Adicionar música" title="Adicionar música"></button>
+    </header>
+    <div id="resume"></div>
+    <div class="search"><span></span><input type="search" id="query" placeholder="Buscar artista ou música" aria-label="Buscar artista ou música" autocomplete="off" autocapitalize="none" autocorrect="off"></div>
+    <nav id="filters" aria-label="Mostrar repertório"></nav>
+    <div id="list"></div>
+    <button type="button" id="syncStatus" data-act="backup">Abrindo o repertório…</button>
+  </aside>
+  <main>
+    <div id="top"></div>
+    <div id="hero"></div>
+    <div id="bar"></div>
+    <div id="notice" role="status" hidden></div>
+    <article id="sheet" aria-label="Ficha da música" tabindex="0"></article>
+    <footer></footer>
+  </main>
+  <dialog aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>Ative o JavaScript para abrir seu repertório.</noscript>
+  <script src="catalog.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="register.js"></script>
+</body>
+</html>
