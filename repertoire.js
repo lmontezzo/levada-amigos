@@ -140,8 +140,10 @@ export function action(name,label,css='') {
   return `<button type="button" class="${css}" data-act="${esc(name)}">${esc(label)}</button>`
 }
 export function references(s) {
+  const site=s.source?.includes('ultimate-guitar.com')?'Ultimate Guitar':
+    s.shared && s.chartKind==='edition' && s.source?.startsWith(cc)?'Cifra Club':'Abrir cifra'
   return '<div class="references">'+[
-    link(s.source,s.source?.includes('ultimate-guitar.com')?'Ultimate Guitar':'Abrir cifra'),
+    link(s.source,site),
     s.guide && s.guide!==s.source?link(s.guide,'Guia de acordes'):'',
     s.url!==s.source?link(s.url,'Outra versão'):'',
     s.g.ly!==s.source?link(s.g.ly,'Ver letra'):'',
@@ -243,13 +245,16 @@ export function sheetHTML(s,mode,{fromChart=false,raw=false,localOnly=false}={})
     if (!chart && localOnly && !s.extra) return sharedChart(s)
     if (!chart) return '<div class="empty"><h2>Letra com acordes</h2><p>Esta ficha ainda não tem uma cifra salva. Cole o texto ou abra um arquivo TXT ou ChordPro.</p>'+
       action('importChart','Colar cifra','primary')+references(s)+(s.arr?action('arranjo','Tocar pelo arranjo','soft'):'')+'</div>'
-    const status=s.partial?'Cifra parcial':s.chartKind==='excerpt'?'Trecho da sua ficha':
+    const fragments=localOnly && s.chartKind==='edition' && !chart.pairs && chart.tabLines
+    const status=fragments?'Tab com trechos de voz':s.partial?'Cifra parcial':s.chartKind==='excerpt'?'Trecho da sua ficha':
       chart.pairs?(s.chartKind==='local'?'Minha cifra':'Cifra do acervo'):'Texto sem letra alinhada'
     const versions=s.choices.length && s.chartKind!=='local'?'<div class="chooseEdition">'+
       action('chooseEdition',s.editionLabel||'Escolher cifra','plain')+'</div>':''
     return '<div class="chartHead"><span>'+status+'</span>'+link(s.print,'Impressão','print')+action('raw',raw?'Alinhar cifra':'Ver texto')+
       action('importChart','Colar cifra')+'</div>'+versions+
-      (s.partial && s.notice?'<p class="caution">'+esc(s.notice)+'</p>':'')+chartSetup(s)+
+      (s.partial && s.notice?'<p class="caution">'+esc(s.notice)+'</p>':'')+
+      (fragments?'<div class="chartHead">'+action('cola','Ver cola')+link(s.g.second?.[1],'Cifra com voz')+link(s.g.ly,'Letra')+'</div>':'')+
+      chartSetup(s)+
       (raw?'<pre class="unformatted" data-line>'+esc(chart.text)+'</pre>':chartHTML(chart))+
       '<div data-end class="supplement">'+(s.notice && !s.partial?'<p>'+esc(s.notice)+'</p>':'')+
       (s.meta.writer?'<p>Composição de '+esc(s.meta.writer)+'</p>':'')+
