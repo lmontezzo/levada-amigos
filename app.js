@@ -23,7 +23,7 @@ const icon=(name,fill=false)=>`<svg width="21" height="21" viewBox="0 0 24 24" f
 const button=(act,label,html=icon(act),css='',attrs='')=>
   `<button type="button" data-act="${esc(act)}" class="${css}" title="${esc(label)}" aria-label="${esc(label)}" ${attrs}>${html}</button>`
 const sheet=$('#sheet'),body=document.body,query=$('#query'),modal=$('dialog'),footer=$('footer')
-const catalog=localOnly?base:buildCatalog(base,[...review001,...review056,...review111])
+const catalog=localOnly?base.map(s=>({...s,shared:true})):buildCatalog(base,[...review001,...review056,...review111])
 const lib=new Library(base)
 const filters={artists:'Artistas',songs:'Músicas',mine:'Minhas',fav:'Favoritas'}
 let artist='',filter='artists',mode='cola',id='1',original=false,fromChart=false,raw=false
@@ -479,8 +479,9 @@ async function start() {
     if (kind==='local' && !localOnly) { sync.setStatus('Salvo neste aparelho');sync.queue() }
     if (kind==='external' || kind==='download') refreshAfterChange()
   }
-  if (!localOnly) {
-    try { editions=await lib.editions() } catch { sourceError='Atualizando a cópia do acervo.' }
+  try { editions=await lib.editions() }
+  catch {
+    sourceError=localOnly?'As cifras não carregaram. Reabra a página com internet.':'Atualizando a cópia do acervo.'
   }
   id=lib.data.last
   mode=defaultMode(current())

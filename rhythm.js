@@ -1,7 +1,36 @@
 import {esc} from './charts.js'
 import {displayBpm} from './tempo.js'
 
-const patterns={}
+// Cada grupo é uma batida. O espaço separa tempos, o traço deixa a mão
+// passar sem ataque. Fonte de cada contagem em notes/impressao.csv pelo ID.
+// Apenas os movimentos, sem HTML, imagens ou recursos do site externo.
+const patterns={
+  7:[164,['Primeira parte','-u -u -u -u'],['Refrão · primeira metade','d- d- du du'],['Refrão · segunda metade','-u d- du du']],
+  9:[74,'mU mU mU mU'],
+  10:[71,'d--- d--u -ud- dudu'],
+  13:[83,'d- du -u d-'],
+  19:[70,'d--- d--u -ud- dudu'],
+  20:[90,'d--- m-du -ud- mud-'],
+  22:[173,'d- d- du du'],
+  23:[112,'d- du -u du'],
+  24:[93,'d- du -u du'],
+  25:[178,'d- du -u du'],
+  31:[137,'b- a- du du d- mu -u du'],
+  34:[137,'d- du -u d-'],
+  36:[64,'d-d- d--u -ud- dudu'],
+  41:[141,'d--u mMd- --du d-mM'],
+  50:[128,['Primeira parte','d- pp pp pp'],['Pré-refrão','d- du du du'],['Refrão','dd dd dd dd']],
+  60:[65,'b-du mMdu b-du mMdu'],
+  67:[74,'-d -d -d -d'],
+  71:[120,'b- du b- d-'],
+  90:[170,['Primeira parte','dd Dd dD dd'],['Segunda parte','d- d- du du -u d- du du']],
+  93:[102,'d-d- dudu -ud- dudu'],
+  104:[113,['Intro','-d dd dd dd d- -- -- --'],['Primeira parte','-d dd dd dd dM mM mM mM'],['Refrão','d-du -udu d-du -udu']],
+  115:[120,['Base','du du -u du'],['Terceira parte','d- du -u du']],
+  140:[61,'d-b- dubB d-b- dud-'],
+  144:[90,'d--u mMmu -ud- dudu'],
+  153:[68,'d--- d-du dud- dudu']
+}
 const strokes={
   d:['↓'],u:['↑'],'-':['·'],
   D:['↓','>','Acento'],U:['↑','>','Acento'],

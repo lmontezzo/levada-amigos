@@ -85,8 +85,10 @@ export function viewSong(song,record={},edition,original=false) {
   const otherChart=tabEdition?chartFor({id:song.id+'-tab',a:song.a,t:song.t},tabEdition.text):null
   const personalTab=!song.draft && /\|[-\d]/.test(song.l)?song.l:''
   const meta=chart?.meta||{}
-  const autoCues=!!(song.directory && chart?.pairs && !own(o,'q'))
-  const autoMap=!!(song.directory && chart && !own(o,'arr'))
+  // Conserve as entradas geradas para quem importou uma cifra antes da atualização do Pages.
+  const automatic=song.directory || (song.shared && o.chart)
+  const autoCues=!!(automatic && chart?.pairs && !own(o,'q'))
+  const autoMap=!!(automatic && chart && !own(o,'arr'))
   const printBpm=!o.chart && selected?.text && meta.source===song.url && rhythmFor(song.id)?.bpm
   return {
     ...song,print:song.print || printUrl({url:chart?.meta.source}) || printUrl({url:chart?.meta.print?.replace(/imprimir\.html$/,'')}),
