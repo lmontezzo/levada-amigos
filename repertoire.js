@@ -231,6 +231,7 @@ export function sheetHTML(s,mode,{fromChart=false,raw=false,localOnly=false}={})
     return '<div class="empty sharedChart"><h2>'+(quick?'Cola de acordes':'Arranjo para tocar')+'</h2>'+
       '<p>'+(quick?'Abra uma cifra para ver os acordes em cada entrada ou anote suas próprias viradas.':
         'Anote a ordem das partes, as repetições e o final. Você pode consultar a cifra na página de impressão.')+'</p>'+
+      (s.chart && tabSections(s.chart).length?action('guitarra','Ver tablatura do arquivo','soft'):'')+
       '<div class="actions left">'+(quick?action('importChart','Colar ou abrir cifra','primary'):'')+
       action('edit',quick?'Escrever cola':'Criar arranjo',quick?'soft':'primary')+'</div>'+references(s)+'</div>'
   }

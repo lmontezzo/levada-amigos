@@ -1,4 +1,4 @@
-import {esc,cleanChart,parseChart,chartHTML,matchFile,performanceCues} from './charts.js'
+import {esc,cleanChart,parseChart,chartHTML,matchFile,performanceCues,tabSections} from './charts.js'
 import {MAX_TEXT,MAX_BACKUP,backup,readBackup,toLegacy,same,fields,mergeSongs,validateData,editRecord} from './model.js'
 import {action,link,inventory,checks,fieldNames,setupHTML,references,tabs,alphabetical} from './repertoire.js'
 import {tapBpm,displayBpm} from './tempo.js'
@@ -185,7 +185,9 @@ export function createDialogs(ctx) {
     function update() {
       const selected=items.filter(item=>item.selected)
       const duplicates=selected.filter((item,i)=>selected.findIndex(x=>x.id===item.id)!==i)
+      const tabs=selected.filter(item=>item.tabOnly).length
       $('#batchSummary').textContent=selected.length+' de '+items.length+' selecionados. '+
+        (tabs?total(tabs,'arquivo com tab sem letra alinhada. ','arquivos com tab sem letra alinhada. '):'')+
         (duplicates.length?'Escolha uma versão por música.':'Uma cópia de recuperação será criada antes da importação.')
       submitButton.disabled=!selected.length || !!duplicates.length || selected.some(x=>!x.id)
     }
@@ -204,14 +206,17 @@ export function createDialogs(ctx) {
             const {song,parsed,reason}=matchFile(f.name,await fileText(f),all)
             const id=song?.id||''
             const protectedChart=!!(id && data.songs[id]?.chart)
-            const selected=!!id && !protectedChart && parsed.pairs>0 && !items.some(x=>x.id===id)
-            items.push({name:f.name,id,parsed,reason,selected,protectedChart})
+            const tabOnly=!!(song?.directory && !parsed.pairs && tabSections(parsed).length)
+            const matchedTab=tabOnly && parsed.meta.source===song.url
+            const selected=!!id && !protectedChart && (parsed.pairs>0 || matchedTab) && !items.some(x=>x.id===id)
+            items.push({name:f.name,id,parsed,reason,selected,protectedChart,tabOnly})
           } catch(error) { items.push({name:f.name,reason:error.message}) }
         }
       } finally { fileInput.disabled=false }
       if (!fileInput.isConnected) return
       $('#batchRows').innerHTML=items.map((item,i)=>{
-        const status=item.protectedChart?'Já tem uma cifra pessoal. Marque para substituir.':item.reason||''
+        const status=item.protectedChart?'Já tem uma cifra pessoal. Marque para substituir.':
+          item.tabOnly?'Tab de guitarra sem letra alinhada.':item.reason||''
         return `<div class="batchRow" data-row="${i}"><label class="check">
           <input type="checkbox" ${checked(item.selected)} ${item.parsed?'':'disabled'}>
           <span>${esc(item.name)}<small>${esc(status)} ${item.parsed?item.parsed.pairs+' linhas com acordes. '+esc(item.parsed.warnings.join(' ')):''}</small></span>
