@@ -61,6 +61,21 @@ export function quickWithHints(song,edition) {
     return name && colon>=0 ? name+row.slice(colon):row
   }).join('\n')
 }
+// Só as trocas já anotadas pelo músico. Sem inferir compassos nem repetições.
+function chordMap(chart) {
+  const parts=[]
+  let section=''
+  for (const row of chart.lines) {
+    if (row.kind==='section') { section=row.text;continue }
+    const line=row.kind==='harmony'?row.text.trim():row.kind==='pair'?
+      row.marks.filter(m=>!m.annotation && chord(m.chord)).map(m=>m.chord).join(' '):''
+    if (!line) continue
+    if (section) parts.push('['+section+']')
+    parts.push(line)
+    section=''
+  }
+  return parts.join('\n')
+}
 export function viewSong(song,record={},edition,original=false) {
   const o=original && !song.extra?{}:record
   const choices=edition?.variants?.length?[{key:'principal',...edition},...edition.variants]:[]
@@ -70,12 +85,14 @@ export function viewSong(song,record={},edition,original=false) {
   const otherChart=tabEdition?chartFor({id:song.id+'-tab',a:song.a,t:song.t},tabEdition.text):null
   const personalTab=!song.draft && /\|[-\d]/.test(song.l)?song.l:''
   const meta=chart?.meta||{}
+  const autoCues=!!(song.directory && chart?.pairs && !own(o,'q'))
+  const autoMap=!!(song.directory && chart && !own(o,'arr'))
   const printBpm=!o.chart && selected?.text && meta.source===song.url && rhythmFor(song.id)?.bpm
   return {
     ...song,print:song.print || printUrl({url:chart?.meta.source}) || printUrl({url:chart?.meta.print?.replace(/imprimir\.html$/,'')}),
-    q:o.q??(song.directory && chart?.pairs?performanceCues(chart):quickWithHints(song,edition)),n:o.n??song.n,
+    q:autoCues?performanceCues(chart):o.q??quickWithHints(song,edition),n:o.n??song.n,autoCues,autoMap,
     hasHints:!!(song.draft && !own(o,'q') && edition?.hints),
-    chart,alternateTab:otherChart?.tabLines?otherChart:null,arr:o.arr??(song.draft?song.l:''),
+    chart,alternateTab:otherChart?.tabLines?otherChart:null,arr:autoMap?chordMap(chart):o.arr??(song.draft?song.l:''),
     guitar:o.guitar??personalTab,personalTab,
     source:o.chartSource||chart?.meta.source||song.url,
     chartKind:o.chart?'local':edition?.text?'edition':song.clip?'excerpt':'none',
@@ -237,16 +254,17 @@ export function sheetHTML(s,mode,{fromChart=false,raw=false,localOnly=false}={})
       references(s)+'</div>'
   }
   if (mode==='arranjo') {
-    const label=s.record.arr?'Meu arranjo':s.summary?'Guia de trechos · principais trocas e viradas':s.short?'Versão reduzida para violão com final sugerido':
+    const label=s.record.arr?'Meu arranjo':s.autoMap && s.arr?'Acordes na ordem da cifra':s.summary?'Guia de trechos · principais trocas e viradas':s.short?'Versão reduzida para violão com final sugerido':
       s.draft?'Guia de acompanhamento · confirme a versão e o final':'Acompanhamento da minha cola'
-    return '<div class="typeLabel">'+label+'</div>'+setupHTML(s)+
+    return '<div class="typeLabel">'+label+'</div>'+(s.autoMap?chartSetup(s):setupHTML(s))+
       (s.arr?chartHTML(parseChart(s.arr)):s.q?quickHTML(s.q):action('edit','Criar arranjo','primary'))+
       (s.review?.note?'<p class="tip">'+esc(s.review.note)+'</p>':'')+refs
   }
   const q=fromChart && s.chart?.pairs?performanceCues(s.chart):s.q
-  return (s.chart?.pairs?'<div class="chartHead cueSwitch"><span>'+(fromChart?'Entradas da cifra':s.record.q||!s.draft?'Minha cola':s.hasHints?'Cola com entradas':'Guia de acordes')+
+  return (s.autoCues?'<div class="chartHead cueSwitch"><span>Entradas da cifra</span>'+action('edit','Editar cola')+'</div>':
+    s.chart?.pairs?'<div class="chartHead cueSwitch"><span>'+(fromChart?'Entradas da cifra':s.record.q||!s.draft?'Minha cola':s.hasHints?'Cola com entradas':'Guia de acordes')+
     '</span>'+action('cues',fromChart?'Voltar à cola':'Entradas da cifra')+'</div>':'')+
-    (fromChart?chartSetup(s):'')+
+    (fromChart || s.autoCues?chartSetup(s):'')+
     (q.trim()?'<div class="progression">'+quickHTML(q)+'</div>':action('edit','Criar cola','primary'))+
     (s.n?'<p class="personalNote">'+esc(s.n)+'</p>':'')+
     (!fromChart && s.personalTab?action('guitarra','Ver riff da minha ficha','soft'):'')+refs

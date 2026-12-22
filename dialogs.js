@@ -16,7 +16,7 @@ const total=(n,singular,plural)=>n+' '+(n===1?singular:plural)
 const checked=on=>on?'checked':''
 const options=values=>values.map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')
 function download(value,name) {
-  const blob=new Blob([typeof value==='string'?value:JSON.stringify(value)],{type:'application/json'})
+  const blob=value instanceof Blob?value:new Blob([typeof value==='string'?value:JSON.stringify(value)],{type:'application/json'})
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
   a.download=name
@@ -574,13 +574,37 @@ export function createDialogs(ctx) {
     open('Batida','<h3>'+esc(v.t)+'</h3><div class="practice"></div>')
     practice(modal,rhythm,record().bpm,link(v.print,'Impressão','print'))
   }
+  function chartFile() {
+    const v=currentView()
+    if (!localOnly || v.chartKind!=='local' || !v.chart?.text) return
+    const prefix=v.extra?'':v.id.padStart(3,'0')+' - '
+    const label=(v.a+' - '+v.t).replace(/[\\/:*?"<>|\p{C}]+/gu,' ').replace(/\s+/g,' ').trim()
+    const name=prefix+Array.from(label).slice(0,110).join('')+'.txt'
+    const file=new File([v.chart.text],name,{type:'text/plain'})
+    const payload={files:[file]}
+    let native=false
+    try { native=!!navigator.share && !!navigator.canShare?.(payload) } catch {}
+    open('Compartilhar minha cifra',`<p>Confira o texto que vai no TXT. O arquivo inclui apenas esta cifra. Suas favoritas, outras músicas e ajustes ficam no aparelho.</p>
+      ${area('preview',esc(name),v.chart.text,'','readonly rows="8"')}
+      <p>Quem receber o TXT pode abri-lo na aba Cifra do Levada.</p>
+      <div class="actions left">
+        ${native?'<button id="shareChartFile" type="button" class="primary">Compartilhar TXT</button>':''}
+        <button id="saveChartFile" type="button" class="${native?'soft':'primary'}">Baixar TXT</button>
+      </div>`)
+    $('#saveChartFile').onclick=()=>download(file,name)
+    if (native) $('#shareChartFile').onclick=bind(async()=>{
+      try { await navigator.share(payload);modal.close() }
+      catch (error) { if (error.name!=='AbortError') toast('Não foi possível enviar. Use Baixar TXT.') }
+    })
+  }
   function optionsView() {
     const v=currentView()
     open('Mais opções',`<h3>${esc(v.t)}</h3><p>${esc(v.a)}</p>
-      ${localOnly?'<p>Compartilhe o link público. Suas cifras e alterações ficam neste navegador.</p>':''}
+      ${localOnly?'<p>O link abre o repertório público. Suas cifras e seus ajustes ficam fora do link.</p>':''}
       ${references(v)}
       <div class="menu">
         ${(localOnly?(v.extra?'':action('shareSong','Compartilhar link da música'))+action('share','Compartilhar Levada'):'')+
+        (localOnly && v.chartKind==='local'?action('chartFile','Compartilhar minha cifra em TXT'):'')+
         (chordGroups(v).some(g=>g.length)?action('diagrams','Desenhos dos acordes'):'')+
         (rhythmFor(v.id)?action('rhythm','Batida'):'')+
         action('autoSize','Tamanho automático')+action('copy','Copiar ficha')+
@@ -595,7 +619,7 @@ export function createDialogs(ctx) {
   }
   const actions={
     options:optionsView,diagrams:()=>showDiagrams(''),rhythm:showRhythm,edit:()=>edit(),new:()=>edit(true),mytab,importChart,batch,undo,
-    review,inventory:inventoryView,tempo,backup:backupView,pauseSync,conflicts:syncPicker,chooseEdition,
+    review,inventory:inventoryView,tempo,backup:backupView,pauseSync,conflicts:syncPicker,chooseEdition,chartFile,
     close:()=>modal.close(),syncNow:async()=>{
       if (localOnly) return
       await Promise.all([ctx.refreshEditions(),sync.run()])

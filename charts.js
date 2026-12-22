@@ -391,6 +391,19 @@ export function performanceCues(parsed) {
   return cues.map(c=>[c.section,c.label].filter(Boolean).join(' · ').replaceAll(':',',')+':'+c.notes+(c.repeat>1?' ×'+c.repeat:'')).join('\n')
 }
 
+// Títulos públicos podem omitir participações ou subtítulos. Só aceite a
+// variação do nome do arquivo com o ID e a fonte exata da mesma ficha.
+function directoryLabel(song,label,source) {
+  if (!song.directory || !source || source!==song.url) return false
+  const words=value=>normalize(value).replace(/\bdez\b/g,'10').replace(/(\d)(?=[a-z])/g,'$1 ')
+  const text=words(label)+' ',artist=words(song.a)+' '
+  if (!text.startsWith(artist)) return false
+  const subtitle=song.t.match(/\(([^()]+)\)\s*$/)
+  const titles=subtitle?[song.t,song.t.slice(0,subtitle.index),subtitle[1]]:[song.t]
+  const rest=' '+text.slice(artist.length)
+  return titles.some(t=>words(t) && rest.includes(' '+words(t)+' '))
+}
+
 export function matchFile(name,raw,songs) {
   const stem=name.normalize('NFC').replace(/\.(?:txt|cho|chopro|chordpro|crd|pro|chord)$/i,'')
   const id=stem.match(/^0*(\d{1,3})(?:\s*[-_. ]|$)/)?.[1]
@@ -406,7 +419,8 @@ export function matchFile(name,raw,songs) {
     (byName.length && !byName.includes(selected)) ||
     (title && !byMeta.includes(selected)) ||
     (artist && normalize(selected.a)!==artist) ||
-    (byId && label && !matches(byId) && ![normalize(byId.t.replace(/\(.*$/,'')),normalize(byId.a+' '+byId.t.replace(/\(.*$/,''))].includes(label))
+    (byId && label && !matches(byId) && !directoryLabel(byId,label,parsed.meta.source) &&
+      ![normalize(byId.t.replace(/\(.*$/,'')),normalize(byId.a+' '+byId.t.replace(/\(.*$/,''))].includes(label))
   ))
   return {song:conflict?null:selected,parsed:selected&&!conflict?parseChart(raw,selected):parsed,
     reason:conflict?'ID, título ou artista divergente.':!selected?'Identifique a música.':''}

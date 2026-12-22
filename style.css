@@ -410,6 +410,7 @@ details{margin-block:8px}
 .sharedChart .plain,.sharedChart a:not(.primary){padding-inline:0}
 .sharedChart .primary{padding-inline:16px}
 .sharedChart .primary::after{font-size:1.12em}
+.dialogBody textarea[name=preview]{white-space:pre-wrap;overflow-wrap:anywhere}
 @container (max-width:400px) {
   .dense #top [data-act=shareSong]{padding-inline:6px}
   .dense #top [data-act]{min-width:41px;padding-inline:6px}

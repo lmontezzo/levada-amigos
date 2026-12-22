@@ -157,7 +157,7 @@ function render({preserve=false}={}) {
     button(tab,title,title,mode===tab?'on':'',`aria-pressed="${mode===tab}"`)).join('')+'</nav>'+
     '<div class="tools">'+button('sm','Diminuir texto','A−')+button('lg','Aumentar texto','A+')+'</div>'
   sheet.dataset.song=id
-  sheet.innerHTML=(song.edited && !song.extra?'<div class="versions">'+
+  sheet.innerHTML=(song.edited && !song.extra && !song.directory?'<div class="versions">'+
     action('version',original?'Ver minha versão':'Ver referência','plain')+
     '<span>'+(original?'Referência':'Minha versão')+'</span></div>':'')+
     sheetHTML(song,mode,{fromChart,raw,localOnly})
